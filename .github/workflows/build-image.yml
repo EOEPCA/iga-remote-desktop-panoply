@@ -5,6 +5,8 @@ on:
     branches: [develop, main]
     tags:
       - 'v*'
+  pull_request:
+    branches: [develop, main]
 
 jobs:
   # ------------------------------------------------------------
@@ -17,9 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          if [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            TAG="pr-test"
+          elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
             TAG="latest-dev"
           elif [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
             TAG="latest"
@@ -119,6 +125,7 @@ jobs:
       # Push image and attach SBOM
       # --------------------------------------------------------
       - name: Push image with Skopeo
+        if: github.event_name != 'pull_request'
         id: push
         run: |
           set -euo pipefail
