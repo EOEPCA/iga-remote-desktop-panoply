@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-Targets version 1.0.0 in `release.yaml`.
+## [1.0.0] - 2026-12-21
 
 ### Changed
 
@@ -16,7 +16,7 @@ Targets version 1.0.0 in `release.yaml`.
   GID 100.
 - Update Panoply from 5.8.0 to 5.10.5. The download page publishes only the
   current version, so the previous pin (5.10.0) could no longer be built.
-  Fail the download on HTTP errors.
+  Fail the download on HTTP errors and retry it on timeouts.
 - Build images with the GitHub Actions workflow that publishes `latest-dev`,
   `latest` and release tags, versioned by `release.yaml`. Pull requests to
   `develop` and `main` are built and scanned without pushing an image.

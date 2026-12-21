@@ -25,7 +25,8 @@ RUN apt-get update && \
 # The download page keeps only the current version:
 # https://www.giss.nasa.gov/tools/panoply/download/
 ARG PANOPLY_VERSION=5.10.5
-RUN curl -fsSL -o /tmp/panoply.zip \
+RUN curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 10 \
+      -o /tmp/panoply.zip \
       https://www.giss.nasa.gov/tools/panoply/download/PanoplyJ-${PANOPLY_VERSION}.zip && \
     unzip -q /tmp/panoply.zip -d /opt && \
     mv /opt/Panoply*/ /opt/panoply && \
