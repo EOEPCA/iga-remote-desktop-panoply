@@ -1,6 +1,18 @@
-FROM eoepca/iga-remote-desktop:1.1.2
+# iga-remote-desktop 1.4.0 is the first release with jovyan UID 1001.
+ARG BASE_IMAGE=ghcr.io/eoepca/iga-remote-desktop:1.4.0
+FROM ${BASE_IMAGE}
 
 USER root
+
+# Runtime user check: jovyan (UID 1001 / GID 100) comes from
+# iga-remote-desktop. Fail early on a base image that still runs
+# jovyan as UID 1000.
+RUN set -eu; \
+    id "${NB_USER}"; \
+    test "${NB_UID}" = 1001; \
+    test "$(id -u "${NB_USER}")" = 1001; \
+    test "$(id -g "${NB_USER}")" = 100; \
+    test -z "$(getent passwd 1000)"
 
 ADD panoply.desktop /etc/xdg/autostart/panoply.desktop
 
@@ -9,12 +21,16 @@ RUN apt-get update && \
     apt-get install -y openjdk-17-jre unzip && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-### Install Panoply 5.8.0 ###
-RUN curl -L -o /tmp/panoply.zip \
-      https://www.giss.nasa.gov/tools/panoply/download/PanoplyJ-5.8.0.zip && \
-    unzip /tmp/panoply.zip -d /opt && \
+### Install Panoply ###
+# The download page keeps only the current version:
+# https://www.giss.nasa.gov/tools/panoply/download/
+ARG PANOPLY_VERSION=5.10.5
+RUN curl -fsSL -o /tmp/panoply.zip \
+      https://www.giss.nasa.gov/tools/panoply/download/PanoplyJ-${PANOPLY_VERSION}.zip && \
+    unzip -q /tmp/panoply.zip -d /opt && \
     mv /opt/Panoply*/ /opt/panoply && \
-    rm /tmp/panoply.zip
+    rm /tmp/panoply.zip && \
+    test -f /opt/panoply/jars/Panoply.jar
 
 COPY panoply /usr/local/bin/panoply
 
